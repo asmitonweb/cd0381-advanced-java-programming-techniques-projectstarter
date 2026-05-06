@@ -36,8 +36,24 @@ public final class WebCrawlerMain {
 
     CrawlResult result = crawler.crawl(config.getStartPages());
     CrawlResultWriter resultWriter = new CrawlResultWriter(result);
-    // TODO: Write the crawl results to a JSON file (or System.out if the file name is empty)
-    // TODO: Write the profile data to a text file (or System.out if the file name is empty)
+
+    String resultPath = config.getResultPath();
+    if (!resultPath.isEmpty()) {
+      resultWriter.write(Path.of(resultPath));
+    } else {
+      Writer stdoutWriter = new BufferedWriter(new OutputStreamWriter(System.out));
+      resultWriter.write(stdoutWriter);
+      stdoutWriter.flush();
+    }
+
+    String profileOutputPath = config.getProfileOutputPath();
+    if (!profileOutputPath.isEmpty()) {
+      profiler.writeData(Path.of(profileOutputPath));
+    } else {
+      Writer stdoutWriter = new BufferedWriter(new OutputStreamWriter(System.out));
+      profiler.writeData(stdoutWriter);
+      stdoutWriter.flush();
+    }
   }
 
   public static void main(String[] args) throws Exception {
